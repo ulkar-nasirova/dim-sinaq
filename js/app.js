@@ -528,6 +528,14 @@
   }
 
   function essayBlock(a, e) {
+    if (!(a.essayText || "").trim()) {
+      const t = findTest(a.testId);
+      const q = t && allQuestions(t).find(x => x.n === a.essayN);
+      return `<section class="card essay"><h2>Esse (${a.essayN}-cı tapşırıq): 0 / 5</h2>
+        <p>Esse yazılmayıb, ona görə 0 bal verildi.</p>
+        ${q && q.model ? `<h3>Nümunəvi hekayə</h3><div class="model">${boldLinkers(q.model)}</div>` : ""}
+      </section>`;
+    }
     if (e.mode === "ai") return aiEssayBlock(a, e);
     const st = e.stats;
     return `<section class="card essay"><h2>Esse (${a.essayN}-cı tapşırıq): ${fmtNum(e.total)} / 5</h2>
@@ -584,7 +592,10 @@
       L.push("Səhv: " + (bad.length ? bad.map(detail).join("; ") : "—"));
       if (empty.length) L.push("Cavabsız: " + empty.map(detail).join("; "));
     });
-    if (e) {
+    if (e && !(a.essayText || "").trim()) {
+      L.push("");
+      L.push("*Esse: 0/5* (yazılmayıb)");
+    } else if (e) {
       L.push("");
       L.push("*Esse: " + fmtNum(e.total) + "/5* (avtomatik)");
       const SHORT = ["Məzmun", "Ardıcıllıq", "Qrammatika", "Söz ehtiyatı"];
