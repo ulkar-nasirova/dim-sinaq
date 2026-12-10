@@ -429,9 +429,10 @@
           <p class="muted small">Nisbi bal = xam bal × 100 / ${a.maxRaw} (DİM-in 9-cu sinif qaydası). Qapalı və kodlaşdırılan tapşırıq 1 bal, doğru/yanlış tapşırığı 4 doğruya 1, 3 doğruya 0,5 bal, esse 5 bal.</p>
         </section>
 
-        <section class="card"><h2>Səhvlər <span class="count">${wrong.length}</span></h2>
-          ${wrong.length ? wrong.map(r => resultRow(r, qmap[r.n])).join("") : `<p class="okmsg">Qapalı və açıq tapşırıqlarda səhvin yoxdur. Əla!</p>`}
-          <details><summary>Bütün tapşırıqlar</summary>${a.results.map(r => resultRow(r, qmap[r.n])).join("")}</details>
+        <section class="card"><h2>Bütün tapşırıqlar</h2>
+          <div class="tally">${(() => { const c = st => a.results.filter(r => r.status === st).length;
+            return `<span class="t ok">✓ Doğru: <b>${c("ok")}</b></span>${c("partial") ? `<span class="t partial">½ Qismən: <b>${c("partial")}</b></span>` : ""}<span class="t wrong">✗ Səhv: <b>${c("wrong")}</b></span><span class="t empty">— Cavabsız: <b>${c("empty")}</b></span>`; })()}</div>
+          ${a.results.map(r => resultRow(r, qmap[r.n])).join("")}
           ${listening ? `<details><summary>Dinləmə mətni</summary><p class="passage">${esc(listening.transcript)}</p></details>` : ""}
         </section>
 
@@ -554,16 +555,25 @@
     L.push("Sınaq: " + a.testTitle + " | " + fmtDate(a.finishedAt) + (a.auto ? " (vaxt bitdi)" : ""));
     L.push("");
     L.push("*Nisbi bal: " + fmtNum(a.score100) + " / 100* (xam bal " + fmtNum(a.raw) + "/" + a.maxRaw + ")");
-    L.push(["listening", "reading", "grammar", "writing"].filter(k => a.bySection[k]).map(k => SECTION_LABEL[k] + ": " + fmtNum(a.bySection[k].score) + "/" + a.bySection[k].max).join(" | "));
-    const wrong = a.results.filter(r => r.status !== "ok");
-    L.push("");
-    if (wrong.length) {
-      L.push("*Səhv/cavabsız tapşırıqlar (" + wrong.length + "):*");
-      wrong.forEach(r => {
-        if (r.type === "tf") L.push(r.n + ") D/Y: " + r.correctCount + "/4 doğru — cavab: " + r.given + ", doğru: " + r.right);
-        else L.push(r.n + ") cavab: " + (r.status === "empty" ? "boş" : r.given.split(")")[0]) + ", doğru: " + (r.type === "mcq" ? r.right.split(")")[0] : r.right));
-      });
-    } else L.push("Qapalı və açıq tapşırıqlarda səhv yoxdur.");
+    // Bölmələr üzrə: doğru / qismən / səhv / cavabsız — nömrələri ilə
+    const detail = r => {
+      if (r.type === "tf") return r.n + " (D/Y " + r.correctCount + "/4 doğru — cavab: " + r.given + ", doğru: " + r.right + ")";
+      if (r.status === "empty") return r.n + " (doğru: " + (r.type === "mcq" ? r.right.split(")")[0] : r.right) + ")";
+      return r.n + " (cavab: " + (r.type === "mcq" ? r.given.split(")")[0] : r.given) + ", doğru: " + (r.type === "mcq" ? r.right.split(")")[0] : r.right) + ")";
+    };
+    ["listening", "reading", "grammar"].filter(k => a.bySection[k]).forEach(k => {
+      const rs = a.results.filter(r => r.section === k);
+      const ok = rs.filter(r => r.status === "ok"), part = rs.filter(r => r.status === "partial"),
+        bad = rs.filter(r => r.status === "wrong"), empty = rs.filter(r => r.status === "empty");
+      const nums = rs.map(r => r.n);
+      L.push("");
+      L.push("*" + SECTION_LABEL[k] + " (" + Math.min(...nums) + "–" + Math.max(...nums) + "): " + fmtNum(a.bySection[k].score) + "/" + a.bySection[k].max + " bal*");
+      L.push(rs.length + " tapşırıq — doğru: " + ok.length + (part.length ? ", qismən: " + part.length : "") + ", səhv: " + bad.length + ", cavabsız: " + empty.length);
+      L.push("✅ Doğru: " + (ok.length ? ok.map(r => r.n).join(", ") : "—"));
+      if (part.length) L.push("🟡 Qismən: " + part.map(detail).join("; "));
+      L.push("❌ Səhv: " + (bad.length ? bad.map(detail).join("; ") : "—"));
+      if (empty.length) L.push("⬜ Cavabsız: " + empty.map(detail).join("; "));
+    });
     if (e) {
       L.push("");
       L.push("*Esse: " + fmtNum(e.total) + "/5* (avtomatik)");
