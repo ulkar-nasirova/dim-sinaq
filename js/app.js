@@ -31,6 +31,7 @@
   const classLine = s => s.grade + (s.letter || "");
 
   let timerId = null;
+  let unsentId = null;   // göndərilməmiş nəticə açıqdırsa — ana səhifəyə keçid bağlıdır
   function clearTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
   function stopSpeech() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { } }
 
@@ -376,7 +377,7 @@
       student: { name: s.name, surname: s.surname, father: s.father, grade: s.grade, letter: s.letter, school: s.school, journal: s.journal },
       startedAt: draft.startedAt, finishedAt: Date.now(), auto: !!auto,
       results, essayN: essayQ ? essayQ.n : null, essay, essayText,
-      raw: r1(raw), maxRaw, score100: maxRaw ? r1(raw * 100 / maxRaw) : 0, bySection
+      raw: r1(raw), maxRaw, score100: maxRaw ? r1(raw * 100 / maxRaw) : 0, bySection, sent: false
     };
   }
 
@@ -441,10 +442,19 @@
         <section class="actions noprint">
           <a class="btn wa wide big" id="wa" target="_blank" rel="noopener" href="${esc(whatsappUrl(a, qmap))}">WhatsApp ilə müəllimə göndər</a>
           <button class="btn wide" id="print">Çap et / PDF kimi saxla</button>
-          <button class="btn ghost wide" data-go="home">Ana səhifə</button>
+          <p class="sendhint" id="sendHint" ${a.sent === false ? "" : "hidden"}>Ana səhifəyə keçmək üçün əvvəlcə nəticəni WhatsApp ilə müəllimə göndər.</p>
+          <button class="btn ghost wide" id="homeBtn" data-go="home" ${a.sent === false ? "disabled" : ""}>Ana səhifə</button>
         </section>
       </main>`;
 
+    unsentId = a.sent === false ? a.id : null;
+    document.getElementById("wa").addEventListener("click", () => {
+      const list = getAttempts(); const i = list.findIndex(x => x.id === a.id);
+      if (i >= 0) { list[i].sent = true; list[i].sentAt = Date.now(); store.set(K_ATTEMPTS, list); }
+      a.sent = true; unsentId = null;
+      const hb = document.getElementById("homeBtn"); if (hb) hb.disabled = false;
+      const h = document.getElementById("sendHint"); if (h) h.hidden = true;
+    });
     document.getElementById("print").onclick = () => window.print();
     const rc = document.getElementById("recheck");
     if (rc) rc.onclick = async () => {
@@ -597,6 +607,10 @@
   // =====================================================================
   document.addEventListener("click", async e => {
     const go = e.target.closest("[data-go]");
+    if (go && unsentId && document.getElementById("homeBtn")) {
+      await modal("<p>Əvvəlcə nəticəni <b>WhatsApp ilə müəllimə göndər</b>, sonra ana səhifəyə keçə bilərsən.</p>", [{ label: "Oldu", value: 1, primary: true }]);
+      return;
+    }
     if (go) {
       if (document.getElementById("tform") && go.dataset.go === "home") {
         const ok = await modal("<p>Sınaqdan çıxmaq istəyirsən? Cavabların yadda saxlanılıb, sonra davam edə bilərsən.</p>",
@@ -612,5 +626,7 @@
   if ("speechSynthesis" in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { } }
 
   window.__app = { grade, normCoded, buildAttempt, whatsappText, viewResult };
-  getStudent() ? viewHome() : viewRegister(false);
+  const pending = getStudent() && getAttempts().filter(x => x.sent === false).sort((x, y) => y.finishedAt - x.finishedAt)[0];
+  if (pending) viewResult(pending.id);
+  else getStudent() ? viewHome() : viewRegister(false);
 })();
