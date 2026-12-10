@@ -95,6 +95,10 @@ textarea{min-height:200px;line-height:1.6;resize:vertical;font-size:1.02rem}
 .okc{color:var(--ok)} .badc{color:var(--bad)}
 .explain{margin-top:.35rem;font-size:.9rem;color:#344054;background:#f6f8fb;border-radius:8px;padding:.4rem .6rem}
 .tfres{margin:.35rem 0 0;padding-left:1rem;font-size:.92rem} .tfres li.ok{color:var(--ok)} .tfres li.bad{color:var(--bad)}
+.tally{display:flex;flex-wrap:wrap;gap:.5rem;margin:.2rem 0 .6rem}
+.tally .t{border-radius:99px;padding:.25rem .75rem;font-size:.92rem;font-weight:600}
+.tally .ok{background:var(--okbg);color:var(--ok)} .tally .wrong{background:var(--badbg);color:var(--bad)}
+.tally .partial{background:var(--midbg);color:var(--mid)} .tally .empty{background:#f0f2f5;color:#475467}
 .okmsg{color:var(--ok);font-weight:600}
 details{margin-top:.8rem} summary{cursor:pointer;color:var(--brand);font-weight:600}
 .stats{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin:.8rem 0;font-size:.92rem;color:#344054}
