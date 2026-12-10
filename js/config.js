@@ -8,7 +8,7 @@ window.APP_CONFIG = {
 
   // Esse yoxlaması üçün süni intellekt serveri (Cloudflare Worker ünvanı, məs.: "https://dim-esse.xxx.workers.dev")
   // Boş qalsa: Claude-da açılanda Claude-un özü yoxlayır, başqa yerdə sadə qaydalarla yoxlanılır.
-  aiProxyUrl: "",
+  aiProxyUrl: "https://dim-esse.nesirova-ulker92.workers.dev",
 
   // Ehtiyat qrammatika/orfoqrafiya yoxlaması (pulsuz ictimai LanguageTool)
   languageToolUrl: "https://api.languagetool.org/v2/check",
