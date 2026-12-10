@@ -569,10 +569,10 @@
       L.push("");
       L.push("*" + SECTION_LABEL[k] + " (" + Math.min(...nums) + "–" + Math.max(...nums) + "): " + fmtNum(a.bySection[k].score) + "/" + a.bySection[k].max + " bal*");
       L.push(rs.length + " tapşırıq — doğru: " + ok.length + (part.length ? ", qismən: " + part.length : "") + ", səhv: " + bad.length + ", cavabsız: " + empty.length);
-      L.push("✅ Doğru: " + (ok.length ? ok.map(r => r.n).join(", ") : "—"));
-      if (part.length) L.push("🟡 Qismən: " + part.map(detail).join("; "));
-      L.push("❌ Səhv: " + (bad.length ? bad.map(detail).join("; ") : "—"));
-      if (empty.length) L.push("⬜ Cavabsız: " + empty.map(detail).join("; "));
+      L.push("Doğru: " + (ok.length ? ok.map(r => r.n).join(", ") : "—"));
+      if (part.length) L.push("Qismən: " + part.map(detail).join("; "));
+      L.push("Səhv: " + (bad.length ? bad.map(detail).join("; ") : "—"));
+      if (empty.length) L.push("Cavabsız: " + empty.map(detail).join("; "));
     });
     if (e) {
       L.push("");
